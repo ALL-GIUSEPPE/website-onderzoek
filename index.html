@@ -1,0 +1,868 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title> GIUSEPPE WILLEMSEN</title>
+    <style>
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        body {
+            background-color: #000000;
+            color: #ffffff;
+            height: 100vh;
+            overflow: hidden;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        /* --- 2. LAYOUT CONTEXT (50/50 SPLIT-SCREEN) --- */
+        .main-container {
+            display: flex;
+            width: 100vw;
+            height: 100vh;
+            border: 1px solid rgba(255, 255, 255, 0.4);
+        }
+
+        /* LEFT NAVIGATION COLUMN (Solid Black background) */
+        .left-column {
+            width: 50%;
+            height: 100%;
+            background-color: #000000;
+            display: flex;
+            padding: 40px;
+            position: relative;
+            border-right: 1px solid rgba(255, 255, 255, 0.4);
+        }
+
+        /* RIGHT INTERACTIVE PREVIEW PANEL */
+        .right-column {
+            width: 50%;
+            height: 100%;
+            position: relative;
+            overflow: hidden;
+            background-color: #111111;
+            transition: background 0.9s ease;
+        }
+
+        /* --- 3. LEFT COLUMN TYPOGRAPHY & MENUS --- */
+        .primary-sidebar {
+            width: 35%;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            height: 100%;
+        }
+
+        /* Main heavy branding title */
+        .brand-title {
+            font-size: 4rem;
+            font-weight: 900;
+            letter-spacing: -2px;
+            text-transform: uppercase;
+            line-height: 0.9;
+            margin-bottom: 40px;
+            user-select: none;
+        }
+
+        .primary-menu, .secondary-menu {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .primary-menu {
+            margin-bottom: auto;
+            margin-top: 20px;
+        }
+
+        .primary-menu li a {
+            font-family: Georgia, serif;
+            font-size: 1.8rem;
+            color: #ffffff;
+            text-decoration: none;
+            opacity: 0.8;
+            transition: opacity 0.2s;
+        }
+
+        .primary-menu li.active a, .primary-menu li a:hover {
+            opacity: 1;
+            font-weight: bold;
+        }
+
+        .secondary-menu {
+            margin-top: 40px;
+            gap: 4px;
+        }
+
+        .secondary-menu li a {
+            font-family: Georgia, serif;
+            font-size: 1.3rem;
+            color: #ffffff;
+            text-decoration: none;
+            opacity: 0.6;
+            transition: opacity 0.2s;
+        }
+
+        .secondary-menu li a:hover {
+            opacity: 1;
+        }
+
+        .lang-switch {
+            font-family: Georgia, serif;
+            font-size: 1.3rem;
+            margin-top: 30px;
+            opacity: 0.8;
+            cursor: pointer;
+        }
+
+        /* SUBMENU (The Article / Study Chapter List) */
+        .submenu-container {
+            width: 65%;
+            padding-left: 20px;
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+        }
+
+        .filter-header {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 40px;
+            list-style: none;
+        }
+
+        .filter-header li {
+            font-family: Georgia, serif;
+            font-size: 1rem;
+            opacity: 0.6;
+            cursor: pointer;
+        }
+
+        .filter-header li.active {
+            opacity: 1;
+            text-decoration: underline;
+        }
+
+        .article-list {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            overflow-y: auto;
+            padding-right: 10px;
+            padding-top: 80px;
+        }
+
+        /* Custom subtle scrollbar for content navigation */
+        .article-list::-webkit-scrollbar {
+            width: 3px;
+        }
+        .article-list::-webkit-scrollbar-thumb {
+            background-color: rgba(255, 255, 255, 0.2);
+        }
+
+        .article-item {
+            font-family: Georgia, serif;
+            font-size: 1.9rem;
+            line-height: 1.3;
+            color: #ffffff;
+            cursor: pointer;
+            opacity: 0.8;
+            transition: opacity 0.2s, transform 0.2s;
+            display: flex;
+            align-items: flex-start;
+            justify-content: flex-start;
+            flex-wrap: wrap;
+        }
+
+        .article-item span.year {
+            font-size: 0.65rem;
+            opacity: 0.5;
+            margin-left: 6px;
+            margin-top: 2px;
+            font-family: sans-serif;
+        }
+
+        .article-item:hover, .article-item.selected {
+            opacity: 1;
+            text-decoration: underline;
+        }
+
+        /* GitHub Download Action Component */
+        .download-btn-container {
+            margin-top: auto;
+            padding-top: 20px;
+        }
+
+        .github-download-btn {
+            display: inline-flex;
+            align-items: center;
+            font-family: Georgia, serif;
+            font-size: 1rem;
+            color: #ffffffc6;
+            background-color: #2fff00;
+            text-decoration: none;
+            padding: 10px 16px;
+            border-radius: 4px;
+            font-weight: bold;
+            transition: background-color 0.2s, transform 0.2s;
+        }
+
+        .github-download-btn:hover {
+            background-color: #ff0000;
+            transform: translateY(-1px);
+        }
+
+        /* --- 4. RIGHT COLUMN INTERACTIVE ENGINE & EFFECTS --- */
+        /* Dynamic canvas/gradient backdrop mirroring native site layout */
+        .default-backdrop {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle at center, #9e1a1a 0%, #3a0606 50%, #000000 100%);
+            z-index: 1;
+            transition: opacity 0.4s ease;
+        }
+
+        .content-display-pane {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 2;
+            padding: 50px;
+            overflow-y: auto;
+            color: #ffffff;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.3s ease, visibility 0.3s ease;
+        }
+
+        .content-display-pane.active {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        /* Core Blur States governed by JS Interaction Engine */
+        .right-column.blur-active {
+            filter: blur(12px);
+            pointer-events: none; /* Prevents text highlights during swift casual hover movements */
+        }
+
+        .right-column.lock-active {
+            filter: blur(0px) !important;
+            pointer-events: auto;
+            background-color: #000000;
+        }
+
+        /* Content Text Engine Styles */
+        .pane-body {
+            font-family: Georgia, serif;
+            font-size: 1.15rem;
+            line-height: 1.7;
+            max-width: 650px;
+        }
+
+        .pane-body p {
+            margin-bottom: 24px;
+        }
+
+        .pane-body h2 {
+            font-size: 2rem;
+            font-weight: normal;
+            margin-bottom: 30px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+            padding-bottom: 10px;
+        }
+
+        .pane-body ul {
+            margin-left: 20px;
+            margin-bottom: 24px;
+        }
+
+        .pane-body li {
+            margin-bottom: 8px;
+        }
+
+        /* Inline Media Controls and Layout Safety Containers */
+        .media-container {
+            width: 100%;
+            margin: 30px 0;
+            background-color: #ff0808a0;
+            border: 0px solid rgba(255, 255, 255, 0.981);
+            border-radius: 0px;
+            overflow: hidden;
+            position: relative;
+            
+        }
+
+        .image-aspect-box {
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            background: #0d0d0d;
+            padding: 0px;
+   
+        }
+
+        .image-aspect-box img {
+            max-width: 100%;
+            height: auto;
+           
+          
+            opacity: 0,6 ;
+        }
+
+        .media-caption {
+            background-color: #0d0d0d;
+            padding: 10px 15px;
+            font-size: 0.85rem;
+            color: #aaaaaa;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            font-family: sans-serif;
+        }
+
+        /* Responsive Video Aspect Box (16:9) */
+        .video-aspect-box {
+            position: relative;
+            width: 100%;
+            padding-top: 56.25%; /* 16:9 Aspect Ratio */
+            background-color: #000000;
+        }
+
+        .video-aspect-box iframe {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            border: 0;
+        }
+
+        .inline-link {
+            color: #ffffff;
+            text-decoration: underline;
+            transition: opacity 0.2s;
+        }
+
+        .inline-link:hover {
+            opacity: 0.7;
+        }
+
+        /* Clean System Asset Placeholders */
+        .placeholder-asset {
+            width: 100%;
+            height: 200px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(45deg, #161616, #252525);
+            color: #666666;
+            font-family: sans-serif;
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            border: 1px dashed rgba(255, 255, 255, 0.2);
+            padding: 20px;
+            text-align: center;
+        }
+
+        .placeholder-asset svg {
+            margin-bottom: 10px;
+            fill: #444444;
+        }
+
+        /* Dynamic scrollbar configuration for reading columns */
+        .content-display-pane::-webkit-scrollbar {
+            width: 6px;
+        }
+        .content-display-pane::-webkit-scrollbar-track {
+            background: #19fc006b;
+        }
+        .content-display-pane::-webkit-scrollbar-thumb {
+            background: #26ff00;
+            border-radius: 3px;
+        }
+        .content-display-pane::-webkit-scrollbar-thumb:hover {
+            background: #15ff00;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="main-container">
+        
+        <main class="left-column">
+            
+            <section class="primary-sidebar">
+                <div>
+                    <h1 class="brand-title">GIUSEPPE WILLEMSEN</h1>
+           
+                        
+                    </ul>
+                </div>
+
+                <div>
+                    
+                    
+                </div>
+            </section>
+
+            <section class="submenu-container">
+                <ul class="filter-header">
+                
+
+                    
+                </ul>
+
+                <ul class="article-list" id="js-article-directory">
+                    <li class="article-item" data-target="sexodus">VOORBLAD<span class="year"></span></li>
+                    <li class="article-item" data-target="inleiding">Inleiding<span class="year"></span></li>
+                    <li class="article-item" data-target="whatisperformance">Wat is performance?<span class="year"></span></li>
+                    <li class="article-item" data-target="The Art of Performance">''The Art of Performance''<span class="year"></span></li>
+                    <li class="article-item" data-target="quotes">Quotes en voorbeelden<span class="year"></span></li>
+                    <li class="article-item" data-target="opera">Een Nederlandse opera?<span class="year"></span></li>
+                    <li class="article-item" data-target="keyaspects">Key Aspects of Opera<span class="year"></span></li>
+                    <li class="article-item" data-target="romanticmanifesto">Romantic Manifesto<span class="year"></span></li>
+                    <li class="article-item" data-target="ornamenten">Ornamenten<span class="year"></span></li>
+                    <li class="article-item" data-target="stage">Stage & Werkbezoek<span class="year"></span></li>
+                    <li class="article-item" data-target="mani">manifistatie week<span class="year"></span></li>
+                    <li class="article-item" data-target="conclusie">Conclusies<span class="year"></span></li>
+                    <li class="article-item" data-target="boeken">Honorable mentions<span class="year"></span></li>
+                </ul>
+
+                <div class="download-btn-container">
+                    <a href="https://www.github.com/ALL-GIUSEPPE/ONDERZOEK-GIUSEPPE-P4-/blob/main/GIUSEPPE%20WILLEMSEN%20-%20onderoek%20-%20p4%20-%20jaar%203%20-%20%20juni%2026.pdf" class="github-download-btn" download="GIUSEPPE WILLEMSEN - onderoek - p4 - jaar 3 - juni 26.pdf">
+                        BEKIJK ALS NORMALE PDF
+
+                        
+                        
+                    </a>
+                </div>
+            </section>
+
+        </main>
+
+        <aside class="right-column" id="js-preview-panel">
+            
+            <div class="default-backdrop" id="js-default-backdrop"></div>
+
+            <article class="content-display-pane" id="pane-sexodus">
+                <div class="pane-body">
+                    
+
+                    <div class="media-container">
+                        <div class="image-aspect-box">
+                            <img src="bw.png" alt="Giuseppe Willemsen - Onderzoek naar de performance">
+                        </div>
+                    </div>
+                </div>
+            </article>
+
+            <article class="content-display-pane" id="pane-whatisperformance">
+                <div class="pane-body">
+                    <h2>Wat is performance? Bloemlezing 'The art of performance'</h2>
+                    
+
+                    <p>In de tekst 'The Art of Performance - A Critical Anthology 1984' wordt het begrip van 'performance kunst' uitgelegd als iets ondefinieerbaar. Een gebeurtenis, maar ook een moment dat bijvoorbeeld de schilderkunst overstijgen kan. Dit betekent echter niet dat het beter is, of niet in combinatie met schilderkunst kan bestaan. Het wordt omschreven als een extensie.</p>
+
+                    <p style="border-left: 3px solid #fff; padding-left: 15px; font-style: italic; margin: 30px 0;">
+                        "Performance art - Where the body is the medium" <br>— Marina Abramović
+                    </p>
+
+                    <p>De jaren, 1950 tot heden, zijn een belangrijke periode geweest voor de ontwikkeling van zogenoemde 'performance-kunst'. Waarbij experimenten wijkend van politieke tot muzikale performance, etc., werden geaccepteerd als 'kunst'. Waarbij je kan interpreteren dat 'de kunstenaar als werk' een nieuwe stroming is. Wat een centraal argument is voor de tekst.</p>
+                    <p>De 'performance' kan bestaan in vele vormen en draagt verschillende mogelijkheden tot interpretatie. Echter, werd me duidelijk tijdens het lezen van de tekst dat de performance in zijn eigen bestaan, dus momenteel, het werk bevat. Dit wil zeggen dat het bijwonen van een performance essentieel is voor de erkenning van het werk en de belangrijkste factor is van 'een performance': aanwezigheid.</p>
+                    <p>Dit betekent niet dat de heractivatie van een performance in de vorm van film niet kan gelden als een performance.</p>
+                    
+                    <p style="border-left: 3px solid #fff; padding-left: 15px; font-style: italic; margin: 30px 0;">
+                        "[Performance] really is an attempt at synthesizing communication. It's an attempt at a new communication." <br>— Uit 'The art of performance'
+                    </p>
+
+                    <p>Een interessante vraag die verder op in de tekst wordt vermeld is, dat performance in verband staat met theater en misschien ook wel gewoon theater is. Dit is niet per se de nadruk van de tekst, maar een manier van kijken. Is het onderzoek van de kunstenaar niet gewoon een script dat zodanig wordt vertaald in lichamelijke acties?</p>
+                    
+                    <p style="border-left: 3px solid #fff; padding-left: 15px; font-style: italic; margin: 30px 0;">
+                        "Has everything from politics to poetics become theatrical?' For performance artists such as Vito Acconci and Stuart Brisley, it would seem that at some point the art was no longer wholly sufficient on the page or the museum wall." <br>— Uit 'The art of performance'
+                    </p>
+</div>
+            </article>
+
+
+            <article class="content-display-pane" id="pane-The Art of Performance">
+                <div class="pane-body">
+                    <h2>Uit: the art of perfroamce</h2>
+                    <p> (dit is een kort stuk uit de tekst, het legt een goede basis voor het gehele boek)<p></p>
+                    
+
+                    <p>''The term 'performance', in use since the early years of the decade, was always loosely defined. It remains so; then, as now, encompassing a broad area of activity by a wide variety of artists with diverse styles, methods, and concerns. This lack of a strict definition, however, was not necessarily bad. For a number of reasons it proved advantageous to the artists and to the development of the form.</p>
+                    <p>Performance was suited to experimentation in ways that traditional forms such as painting and sculpture, with their restrictions and physical limitations, were not, neither could they expect to be. Undefined, there were no rules to break. Artists were able to employ the widest range of subject matter, using virtually any medium or material; they could present their work at any time, for any duration of time, at the location of their choosing, in direct contact with their audience.</p>
+                    <p>Artists who came to performance were able to investigate their relationship with their audience, from whom they had previously been far removed. It can be said that prior to performance, art's audience saw the work of artists, the art product, with greater regularity than it saw the artist or the production of art. With performance it was simultaneously witness to both.</p>
+                    <p>As such, artists had new access to the reception of their work no longer relying solely on critics and dealers, with their own interests at stake and they achieved a degree of control over the presentation and destination of their work. In addition, performance artists were liberated from the art object and all it entailed. This liberation offered the possibility of moving toward an art in which the idea would dominate. Performance, like Conceptual art, would enable the artist to shun mere pictorial values in favor of true visual communication: art as a vehicle for ideas and action. All of this meant that art no longer had to conform to established formats, and it would never be quite the same again.''</p>
+                </div>
+            </article>
+
+            <article class="content-display-pane" id="pane-mani">
+                <div class="pane-body">
+                    <h2>Manifistatie week</h2>
+                    <p> De manifestatie-week was een productieve en uiteindelijk gezamenlijke week, waarbij we veel plezier hebben gehad en hebben kunnen experimenteren met onder andere werk van elkaar exposeren, schrijven, etc. Ik denk dat de conclusie van deze week is dat we allemaal een beetje beter zijn gaan begrijpen. We hebben eindelijk de muur doorbroken waarbij klachten aan elkaar uitgesproken kunnen worden en de aanwezigheid liep daardoor soepel. De week is ook soepel verlopen en was leuk / leerzaam. Hieronder is een foto te zien van een piemelig werk dat ik maakte tijdens deze week. <p></p>
+                   
+                  
+                    <p></p>
+                    
+
+                    <div  class="image-aspect-box">
+                            <img src="piemel.png" alt="Giuseppe Willemsen - Onderzoek naar de performance">  
+
+                            <p></p> 
+                    <p>werk uit de manifistatie week met tekst verduidelijking hier onder</p></div>
+                    <p></p> 
+                            <h3> Phallus C </h3>
+                            <p></p> 
+
+                    <p>Een fout in piemelige redenering, maar wel letterlijk een façade in weergave. Een sunken cost formeel verkocht als sunken cost phallus  c. Esthetiet is er niets bij. Hoog gepiemeleerd publiek, staat u op en plof weer neer. De letters zullen je niet redden, maar misschien het beeld wel. De Als maar benauwende druk die bloed biedt is niet tegen te houden.
+                    </p>
+                    <p>Spiegeltje spiegeltje aan de wand welk kunstwerk is het piemel lucht van het land </p>
+                    <p></p>
+                    <h4>Hoog Geëerd Publiek</h4>
+
+                   
+                </div>
+            </article>
+
+
+
+            <article class="content-display-pane" id="pane-inleiding">
+                <div class="pane-body">
+                    <h2>Inleiding</h2>
+                    <p>In dit onderzoeksverslag zal ik een weergave maken van het kader rondom performance kunst en mijn praktijk. Dit vanwege de drang betere grip te krijgen op wat de kunst-performance wereld is en haar toepassingen zijn, ondanks dat ze moeilijk te definiëren is.</p>
+                    <p>In het begin van de periode viel me op dat de 'performance' voor mijn gevoel soms wordt gebruikt als opvulling van een moment (denk aan een expo opening) en daarbij ook als een concentratie oefening wordt verkocht. In plaats van een bevragend werk of waarbij de performance het kunstwerk zelf is.</p>
+                    <p>Ik wil hier niet mee zeggen dat het benaderen van een handeling (vb: kleren wassen) als performance setting, niet gezien kan worden als werk, maar eerder niets nieuws met zich mee brengt en kan worden ervaren als zo genoemde concentratie oefening. Je zit erbij en kijkt ernaar. Wat me brengt op de vraag, wat is performance kunst dan? En mag het entertainen zijn? Is de participatie van publiek en de betrekking van het publiek essentieel of niet?</p>
+                    <p>Om deze vragen te beantwoorden, onderzocht ik bronnen die niet alleen meer vertellen over wat performance is, maar ook hoe dit vanaf vroeger tot heden is veranderd. Een groot gedeelte van mijn onderzoek is gebaseerd op de bloemlezing <em>'The Art of Performance - A Critical Anthology (1984) van Gregory Battcock en Robert Nickas.'</em></p>
+                    
+                    <p style="border-left: 3px solid #fff; padding-left: 15px; font-style: italic; margin: 30px 0;">
+                        "Performance art - Where the body is the medium" <br>— Marina Abramović
+                    </p>
+
+                    <p>In de tekst 'The Art of Performance - A Critical Anthology 1984' wordt het begrip van 'performance kunst' uitgelegd als iets ondefinieerbaar. Een gebeurtenis, maar ook een moment dat bijvoorbeeld de schilderkunst overstijgen kan. Dit betekent echter niet dat het beter is, of niet in combinatie met schilderkunst kan bestaan. Het wordt omschreven als een extensie.</p>
+                    <p>De jaren, 1950 tot heden, zijn een belangrijke periode geweest voor de ontwikkeling van zogenoemde 'performance-kunst'. Waarbij experimenten wijkend van politieke tot muzikale performance, etc., werden geaccepteerd als 'kunst'. Waarbij je kan interpreteren dat 'de kunstenaar als werk' een nieuwe stroming is. Wat een centraal argument is voor de tekst.</p>
+                    <p>De 'performance' kan bestaan in vele vormen en draagt verschillende mogelijkheden tot interpretatie. Echter, werd me duidelijk tijdens het lezen van de tekst dat de performance in zijn eigen bestaan, dus momenteel, het werk bevat. Dit wil zeggen dat het bijwonen van een performance essentieel is voor de erkenning van het werk en de belangrijkste factor is van 'een performance': aanwezigheid.</p>
+                    <p>Dit betekent niet dat de heractivatie van een performance in de vorm van film niet kan gelden als een performance.</p>
+                    
+                    <p style="border-left: 3px solid #fff; padding-left: 15px; font-style: italic; margin: 30px 0;">
+                        "[Performance] really is an attempt at synthesizing communication. It's an attempt at a new communication." <br>— Uit 'The art of performance'
+                    </p>
+
+                    <p>Een interessante vraag die verder op in de tekst wordt vermeld is, dat performance in verband staat met theater en misschien ook wel gewoon theater is. Dit is niet per se de nadruk van de tekst, maar een manier van kijken. Is het onderzoek van de kunstenaar niet gewoon een script dat zodanig wordt vertaald in lichamelijke acties?</p>
+                    
+                   </div>
+            </article>
+
+            <article class="content-display-pane" id="pane-quotes">
+                <div class="pane-body">
+                    <h2>Quotes en voorbeelden</h2>
+                    <p style="font-style: italic; color: #ccc; margin-bottom: 20px;">
+                        'Art is a selective re-creation of reality according to an artist's metaphysical value-judgments. By a selective re-creation, art isolates and integrates those aspects of reality which represent man's fundamental view of himself and of existence...'‘Art is a selective re-creation of reality according to an artist’ s metaphysical value-judgments. By a selective re-creation, art isolates and integrates those aspects of reality which represent man’s fundamental view of himself and of existence. Out of the countless number of concretes—of single, disorganized and (seemingly) contradictory attributes, actions and entities—an artist isolates the things which he regards as metaphysically essential and integrates them into a single new concrete that represents an embodied abstraction. For instance, consider two statues of man: one as a Greek god, the other as a deformed medieval monstrosity. Both are metaphysical estimates of man; both are projections of the artist’s view of man’s nature; both are concretised representations of the philosophy of their respective cultures.’ 
+                    </p>
+                    <p>Hiermee wordt gezegd dat de kunstenaar door verschillende keuzes te maken (vb: 1 is het schilderij, 2 is performance) een ander beeld kan geven van hetzelfde idee. Dit argument legt bloot dat de spreekwoordelijke twee kanten van dezelfde munt alsnog dezelfde munt zijn; er is dus geen superioriteit tussen twee stromingen van kunst.</p>
+                    <p style="font-style: italic; color: #ccc; margin-bottom: 20px;">
+                        'Several contributors to this book have linked today's performance art to the Dada movement of the early years of this century. Annabelle Henkin Melzer links performance theory to specific Dada works and artists. She recognizes that the difficulty of separating the, for example, Dada artist into artistic categories is as "hopeless as it is irrelevant," and she emphasizes the element of chance as a peculiarly vital characteristic of the art of the Dadaists.'
+                    </p>
+                    <p>Dit is een conclusie die wordt getrokken met betrekking tot dada kunst en de categorisering die vrijwel onmogelijk is als je naar sommige vormen van performance kijkt. Daarnaast is in het dadaïsme de daadwerkelijke handeling van het creëren en beleven van de performance veel belangrijker dan het creëren van een permanent, af kunstwerk. Dit is iets wat je vaak terugziet in modernere performances, alleen mist het naar mijn mening soms de beleving en connectie tussen publiek en 'artiest' wat aandacht. Het absurde is alleen wel instant gebleven.</p>
+                    <p>Verder in dit stuk tekst met als sub-titel 'the dada actor and performance theory' is te lezen over het verband tussen de performer en het publiek. In deze band zit een dualiteit die gaat over het publiek dat wordt opgeruid en aangespoord terwijl de performer speelt vanuit voorbedachte intentie, met als gevolg een bijna verlichtende ervaring (in de tekst wordt hier als voorbeeld gebruikt: Hugo Ball die bezweet als een 'magische bisschop' van het podium werd gedragen). Dit is een voorbeeld van performance van toen.</p>
+                    <p>Ongetwijfeld bestaan er vergelijkbare performances als in de jaren 70, maar toch zijn er verschillen te vinden in de performances van vroeger en het nu. Het nu heeft het 'absurde' behouden, maar de provocatie is vaak vervangen door een conceptuele bubbel. De moderne kunstenaar trekt zich net als de dadaïst terug in het pure proces, maar het publiek staat er nu vaak bij als een losse, observerende buitenstaander.</p>
+                    <p>Een mogelijke naam voor het proces dat de individuele houding van de kunstenaar en zijn relatie tot publiek / participatie uitlegt is artistiek solipsisme de houding waarbij een kunstenaar zich volledig richt op de eigen belevingswereld, emoties en gedachten, alsof de buitenwereld en andere mensen niet bestaan of er niet toe doen. Het is de overtuiging (of het gevoel) dat de eigen geest de enige werkelijkheid is.</p>
+                    <p>Een van de aspecten die belangrijk is in performance-kunst is een groepsgevoel of een binding tussen maker en aanschouwer. Hiermee is contact tussen deze twee vrij essentieel voor het overbrengen van het 'iets' wat tijdens de performance plaatsvindt. De kunstenaar kan zo diep verzonken in diens performance zijn, dat er wordt vergeten dat er meer mogelijk is dan alleen de performance zelf. Er kan ook een daadwerkelijke connectie ontstaan tussen beide partijen zonder direct contact; dit is iets dat vaker mist en volgens mij een product is van onze al maar groter wordende individualisering en manier van leven / maken.</p>
+                    <p>Daarnaast is de houding die we hebben naar 'het absurde' verminderd en zien wij, als latere generatie, schokkende dingen niet als schokkend, dankzij uitvindingen als het internet. Ik denk dat dit niet per se komt omdat we de aandacht er niet voor hebben (performance), maar het aspect dat iets moet voelen als nieuw en schokkend. Het gevoel van deze absentie legt de basis voor mijn observatie dat performance tegenwoordig door niet alleen mij, maar meerdere mensen kan voelen als een concentratie oefening.</p>
+                </div>
+            </article>
+
+            <article class="content-display-pane" id="pane-opera">
+                <div class="pane-body">
+                    <h2>De Nederlandse opera</h2>
+                    <p>Om mijn onderzoek te koppelen aan performance en de mogelijkheden ervan te verkennen, besloot ik de opera te onderzoeken. (Wat zal plaatsvinden bij idfx, 15 juni t/m 21 juni) Mijn initiële idee was een minimalistisch maximalistische opera. Het concept opera is in originele interpretatie zo groots mogelijk en bombastisch. Omdat ik de opera alleen uitvoer, moet ik alles minimalistisch en tegelijkertijd zo groots mogelijk uitbeelden.</p>
+                    <p>Mijn eigen 'mini opera' zal gaan over: Het vaderland, De moedertaal, De verloren zoon & de zuster van de nacht. Om de opera beter te begrijpen, onderzocht ik de belangrijkste aspecten ervan. Ik haalde ook inspiratie uit onconventionele opera's, zoals punk en hardcore opera's, die conventionele elementen vervormen tot een andere stijl, maar zichzelf nog steeds als opera beschouwen. Hieronder staan enkele voorbeelden.</p>
+                    
+                    <p><strong>Punk opera:</strong><br>In het najaar van 2026 maakt Cecilia Moisio op het podium met ANIM(US), een punk-opera over menopauze, mythe en de mannelijke energie binnen de vrouwelijke psyche. Geïnspireerd door jaren 80 punk, rock en Finse mythologie.<br>
+                    <a href="https://www.theaterrotterdam.nl/agenda/an-i-m-a-msrq" target="_blank" class="inline-link">Link naar Theater Rotterdam - ANIM(US)</a></p>
+                    
+                    <p style="margin-top: 20px;"><strong>Gabber Opera:</strong><br>De Gabber Opera is geïnspireerd op De Bacchanten van Euripides, en laat de tijdloze hang van de mens naar verdoving en extase zien. In een door God verlaten landschap zien we vier kale nimfen die in de roes vinden wat ze kwijt waren, en kwijtraken wat van hen was. Een Groot Verhaal over het ritueel, de roes, en het allesverslindende Niets.<br>
+                    <a href="https://www.theaterrotterdam.nl/agenda/de-gabber-opera-qgdg" target="_blank" class="inline-link">Link naar Theater Rotterdam - De Gabber Opera</a></p>
+
+                    <div class="media-container">
+                        <div class="video-aspect-box">
+                            <iframe src="https://www.youtube.com/embed/goZ9jLIxj2Y" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+                        </div>
+                        <div class="media-caption">Gabber Opera Video </div>
+                    </div>
+
+                    <p><strong>Hoofd aspecten:</strong><br>In mijn onderzoek zijn verschillende aspecten naar voren gekomen die in de conventionele opera zo goed als altijd aanwezig zijn. Een voorbeeld van een algemeen begrip rondom opera is:</p>
+                    <p style="font-style: italic; color: #aaa; border-left: 2px solid #555; padding-left: 10px;">
+                        "Opera is the Italian term of international use for a theatrical and musical genre in which the scenic action is combined with music, ballet and singing. The name "opera" is the conventional abbreviation of the noun phrase opera in musica." — Wikipedia
+                    </p>
+                </div>
+            </article>
+
+            <article class="content-display-pane" id="pane-keyaspects">
+                <div class="pane-body">
+                    <h2>Key aspects</h2>
+                    <p>Dit is iets wat ik vrij kort ga houden, aangezien een groot gedeelte hiervan zal plaatsvinden & gebruikt worden in onze (Dorrith en ik) werkperiode, net na de beoordelingen. Ik zal hier dus verder op reflecteren als dit is geweest en ik een goed overzicht heb van de uitkomsten van mijn onderzoek en het resultaat dat hopelijk terug te zien is in de performance. Dat gezegd hebbende, is dit een overzicht van de key aspects van een conventionele opera, waarbij dit dus ook ongeveer de 'spelregels' zijn van de performance.</p>
+                    
+                    <p><strong>De (Nederlandse) opera in aspecten:</strong></p>
+                    <ul>
+                        <li>Drama door middel van muziek</li>
+                        <li>Verhaal wordt volledig verteld door middel van zang en muziek</li>
+                        <li>Kostuums (in zijn minimaalste vorm = een hoed, wie is de zanger of hoofdpersoon en wat onderscheidt deze)</li>
+                        <li>Decor (in zijn minimaalste vorm = een vlag)</li>
+                        <li>Libretto (de tekst of script in muzikale vorm, in het Nederlands natuurlijk)</li>
+                        <li>Emotionele kern</li>
+                        <li>Bombastische verschillen tussen deze emoties</li>
+                    </ul>
+
+                    <p><strong>Beknopt (essentie):</strong></p>
+                    <ul>
+                        <li>gezongen drama (niet gesproken tekst)</li>
+                        <li>Muziek is de basis</li>
+                        <li>Interactie tussen: muziek, persoon, decor & ruimte</li>
+                        <li>Grote emotie</li>
+                    </ul>
+
+                    <div class="media-container">
+                        <div class="video-aspect-box">
+                            <iframe src="https://www.youtube.com/embed/7T3sb-ZJFd8" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+                        </div>
+                        <div class="media-caption">Testfilm van begin mei</div>
+                    </div>
+
+                </div>
+            </article>
+
+            <article class="content-display-pane" id="pane-romanticmanifesto">
+                <div class="pane-body">
+                    <h2>Romantic Manifesto</h2>
+                    <p>Voor de opera las ik ook een andere tekst, 'The Romantic Manifesto: 1969 & 1971' van Ayn Rand. Dit in verband met de interesse van Dorrith, die me vertelde dat ze onderzoek deed naar de vroegere romantiek, gekoppeld aan de status van bijvoorbeeld ornamenten. Ik heb nog niet de volledige tekst gelezen, dus het is nog moeilijk conclusies te delen, maar het geeft een goed beeld van de ontwikkeling en houding naar kunst die in de 21e eeuw wordt gemaakt en waarom dit niet meer onder 'de romantiek' valt.</p>
+                    <p><strong>Omschrijving:</strong><br>Ayn Rand, born in St. Petersburg in 1905, recalls growing up in "the last afterglow of the most radiant cultural atmosphere in human history (achieved not by Russian, but by Western culture)." It was an era of literary giants such as Victor Hugo, Friedrich Schiller and Edmond Rostand, when "art projected an overwhelming sense of intellectual freedom, of depth, i.e., concern with fundamental problems, of demanding standards, of inexhaustible originality, of unlimited possibilities, and, above all, of profound respect for man."</p>
+                    <p>That atmosphere's evaporation in the twentieth century - not only from neglect but through nihilistic movements in all of art's branches - helped inspire Rand to elucidate her own esthetic theory and campaign for an esthetic renaissance. In these essays, she argues that art is not a luxury but a critical need - not a material need, but a need of man's rational mind, on which his material survival depends.</p>
+                    <p><a href="https://archive.org/details/romanticmanifest0000rand/page/n5/mode/2up" target="_blank" class="inline-link">Lees de tekst op Internet Archive</a></p>
+                </div>
+            </article>
+
+            <article class="content-display-pane" id="pane-ornamenten">
+                <div class="pane-body">
+                    <h2>Ornamenten</h2>
+                    <p>Een belangrijk aspect van opera is het decor, dat goed moet aansluiten bij de omgeving en de opera zelf. De IDFX-ruimte heeft echter een vrij neutrale uitstraling en is niet direct geschikt voor een opera. Daarom heb ik ornamenten / plafondlijsten gemaakt voor de IDFX-ruimte.</p>
+                    <p>Deze ornamenten zijn versierd met hedendaagse bekende plaatjes van het internet die de overgang van 0 naar 100 of juist van 100 naar 0 proberen te verbeelden. Zie bijvoorbeeld het beeld van de persoon die kijkt naar diens koptelefoon met een twijfelend gezicht en vervolgens gek / overweldigd wordt door de muziek.</p>
+
+                    <div  class="image-aspect-box">
+                        <img src="sy.png" alt="Giuseppe Willemsen - Onderzoek naar de performance">  </div> 
+                        <p></p>
+
+                    <p>Om het gevoel van plafondlijsten te imiteren, heb ik de foto symmetrisch gemaakt en gegraveerd op gerecycled hout van oude pallets. Dit hout staat symbool voor de knulligheid die plafondlijsten en ornamenten tegenwoordig oproepen qua gevoel.</p>
+                    <p></p>
+                    
+                        <div  class="image-aspect-box">
+                            <img src="or 1.png" alt="Giuseppe Willemsen - Onderzoek naar de performance">  </div>
+
+                            <p><h3>Plafon Ornement</h3> Hier zal uiteindelijk, in het midden, een microfoon uit komen te hangen</p>
+                    
+                    <p></p>
+
+                    
+                        <div  class="image-aspect-box">
+                            <img src="or2.png" alt="Giuseppe Willemsen - Onderzoek naar de performance">  </div>
+
+                           
+                    
+                    <p><h3>Plafonlijst Ornement</h3> Deze houtjes zullen uiteindelijk rondom het plafon komen te hangen</p>
+
+                        
+                    
+
+                    
+                </div>
+            </article>
+
+            <article class="content-display-pane" id="pane-stage">
+                <div class="pane-body">
+                    <h2>Stage & Werkbezoek</h2>
+                    <p><strong>Stage:</strong><br>Voor mijn stage heb ik een lijst gemaakt met potentiële stageplekken (zie hieronder). Ik heb al deze mensen een mail gestuurd, sommige formeel, sommige vriendschappelijk. Origineel wilde ik het liefst bij Simone Schuffelen stage lopen en was, na een gesprek dat we hadden, de kans groot dat dit ging lukken. Helaas is dit niet gelukt. :( Ze was te druk.</p>
+                    <p>Daarna ben ik gaan kijken naar wat mijn stagevraag eigenlijk was, aangezien de stage bij Simone al vrij vroeg ter sprake kwam. Dit bleek een vrij brede vraag te zijn, namelijk: <em>Ik wil iemand vinden of een collectief vinden waar ik mee kan doen aan een performance (in de breedste zin) en daarbij ook de opbouw naar dit moment kan meemaken.</em> Na een gesprek met Bas van den Hurk (docent) bleek ‘It is Part of an ensemble’ open te staan voor een samenwerking en stage. Ik ben nog steeds bezig met dit te verwezenlijken.</p>
+                    
+                    <p>Potentiële stage plekken:</p>
+                    <ul>
+                        <li>Simone Schuffelen</li>
+                        <li>It is Part of an ensemble (collectief)</li>
+                        <li>Erik van Lieshout</li>
+                        <li>Pensive Vivifier (collectief)</li>
+                        <li>United Cowboys (collectief)</li>
+                        <li>Unemployed Airhostesses (collectief)</li>
+                        <li>Elise de Launay</li>
+                    </ul>
+
+                    <p style="margin-top: 40px;"><strong>Werkbezoek:</strong><br>Voor het onderdeel werkbezoek ben ik samen met mijn onderzoeksgroep naar C3 geweest in Rotterdam om daar met makers te praten over hun praktijk. Hier hebben we ook gepraat met Kamiel Verschuren (de vader van Anders). Dit was een zeer mooi gesprek waarbij hij ons meenam in de ondernemerswereld van zijn kunstwerk: leefruimtes realiseren voor kunstenaars en samen alles regelen.</p>
+                    <p>Dit was een nieuwe blik op hoe het mogelijk ook zou kunnen en maakte de droom die tegenwoordig onmogelijk lijkt (kort gezegd: leven van maken en wonen met maken) een realiteit.</p>
+                    
+                    <p>Gerealiseerde werkbezoeken:</p>
+                    <ul>
+                        <li>Karin Trenkel (C3 Rotterdam)</li>
+                        <li>Kamiel Verschuren (C3 Rotterdam)</li>
+                        <li>Jesse Andriese (oud Rietveld student)</li>
+                        <li>Simone Schuffelen (Rotterdam, atelier en expo ruimte)</li>
+                    </ul>
+
+                    
+            </article>
+
+             <article class="content-display-pane" id="pane-conclusie">
+                <div class="pane-body">
+                    <h2>CONCLUSIE</h2>
+                    <p><strong></strong><br>Dankzij mijn onderzoek heb ik een breder begrip gekregen van de definitie ‘performance art’. Het is natuurlijk een vrij ondefinieerbaar begrip gebleven, maar om serieus bezig te gaan met een mini opera is het een goede basis en motivatie. Wat betreft het gevoel van ‘de concentratie oefening' en dat het een standaard is geworden voor beginnende performance artiesten in onze tijd, ben ik er nog niet helemaal uit of dit alleen mijn gevoel is of ook een daadwerkelijke culturele verschuiving is. Dit is iets waar ik volgend jaar verder over zal schrijven.</p>
+                    <p>Na het lezen van The Art of Performance en het leggen van links tussen wat er veranderd is in de performance, wordt me duidelijk dat de kracht van performance juist ligt in de directe aanwezigheid. De actie en de rauwe binding tussen maker en aanschouwer. Tegelijkertijd zie ik in het nu een verschuiving: waar men vroeger de provocatie opzocht, lijkt de moderne kunstenaar zich vaker terug te trekken in een conceptuele bubbel.
+                    </p>
+                     </p> Ik denk dat mijn onderzoek veel zal helpen bij de realisatie van de werkperiode met Dorrith. Door de bombastische, conventionele aspecten van de opera: het gezongen drama, de grote emotie te filteren tot een minimalistische en onconventionele 'mini-opera', zoek ik de grenzen op van wat performance kan in mijn eigen praktijk. De houten ornamenten, die de knullige overgang tussen internetcultuur en traditionele decorbouw verbeelden. </p>
+                     </p> Bij de werkbezoeken heb ik nieuwe ervaringen opgedaan rondom de mogelijkheden in de toekomst door met Kamiel Verschuren te praten. Daarnaast is laat mijn stage nog op zich wachten. Ik heb contact gezocht met andere kunstenaar die mogelijk een plek hebben, maar daar is tot nu toe nog niks van gekomen. Hopelijk wordt dit snel opgelost. </p>
+                    
+                    <p>Verdere vragen</p>
+                    <ul>
+                        <li>Hoe zorg ik er in mijn eigen opera voor dat de performance het kunstwerk zelf blijft, in plaats van een vermakelijk kunstje of een statische concentratie-oefening?
+                        </li>
+                        <li>Op welke manier kan ik, ondanks onze individualistische manier van leven en maken, een daadwerkelijke en voelbare connectie met het publiek forceren zonder dat ik in mijn eigen artistieke solipsisme verzand?</li>
+                        <li>Hoe verhoudt de knulligheid en de 'lage cultuur' van mijn houten internet-ornamenten zich dadelijk tot de 'hoge', bombastische emotie van de opera in de praktijk?
+                        </li>
+                        <li>Wat is in de context van deze tijd nu écht goede performance?</li>
+                    </ul>
+
+                    
+
+                    
+                </div>
+            </article>
+
+            <article class="content-display-pane" id="pane-boeken">
+                <div class="pane-body">
+                    <h2>Honorable mentions / Meer boeken</h2>
+                    <p>Hier zijn nog een aantal boeken waar ik deze periode inspiratie uit nam. Uit deze boeken heb ik soms informatie kunnen halen, maar hier heb ik niet specifieke voorbeelden van, ik wou ze toch even delen.</p>
+                    
+                    <p></p>
+                    <div  class="image-aspect-box">
+                        <img src="b1.png" alt="Giuseppe Willemsen - Onderzoek naar de performance">  </div> 
+                        <p></p>
+
+                        <p></p>
+                        <div  class="image-aspect-box">
+                            <img src="b2.png" alt="Giuseppe Willemsen - Onderzoek naar de performance">  </div> 
+                            <p></p>
+                            <p></p>
+                            <div  class="image-aspect-box">
+                                <img src="b3.png" alt="Giuseppe Willemsen - Onderzoek naar de performance">  </div> 
+                                <p></p>
+                                <p></p>
+                                <div  class="image-aspect-box">
+                                    <img src="b4.png" alt="Giuseppe Willemsen - Onderzoek naar de performance">  </div> 
+                                    <p></p>
+                                    <p></p>
+                                    <div  class="image-aspect-box">
+                                        <img src="b5.png" alt="Giuseppe Willemsen - Onderzoek naar de performance"> <p>BEDANKT VOOR DIE AANDACHT</p> </div> 
+                                        <p></p>
+
+                                       
+                    
+
+                    
+                </div>
+            </article>
+
+
+        </aside>
+
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const directoryItems = document.querySelectorAll('.article-item');
+            const previewPanel = document.getElementById('js-preview-panel');
+            const defaultBackdrop = document.getElementById('js-default-backdrop');
+            const contentPanes = document.querySelectorAll('.content-display-pane');
+            
+            let currentLockedTarget = null;
+
+            // Internal helper to shut down all visibility panes cleanly
+            function clearAllPanes() {
+                contentPanes.forEach(pane => {
+                    pane.classList.remove('active');
+                });
+            }
+
+            // Internal helper to match directory dataset ID strings to target container assets
+            function activatePane(targetId) {
+                clearAllPanes();
+                const targetPane = document.getElementById(`pane-${targetId}`);
+                if (targetPane) {
+                    targetPane.classList.add('active');
+                    defaultBackdrop.style.opacity = '0';
+                }
+            }
+
+            // CORE ENGINE MOUSE EVENTS
+            directoryItems.forEach(item => {
+                const target = item.getAttribute('data-target');
+
+                // --- A. Hover State Entry Logic ---
+                item.addEventListener('mouseenter', () => {
+                    // If a clicked content item is already locked in place, bypass temporary hover updates
+                    if (currentLockedTarget) return;
+
+                    activatePane(target);
+                    previewPanel.classList.remove('lock-active');
+                    previewPanel.classList.add('blur-active');
+                });
+
+                // --- B. Hover State Exit Logic ---
+                item.addEventListener('mouseleave', () => {
+                    if (currentLockedTarget) return;
+
+                    // Revert UI view parameters to default blur graphic placeholder
+                    clearAllPanes();
+                    defaultBackdrop.style.opacity = '1';
+                    previewPanel.classList.remove('blur-active');
+                });
+
+                // --- C. Hard Click Interaction Lock Logic ---
+                item.addEventListener('click', () => {
+                    // If user is clicking the already selected item, unlock it
+                    if (currentLockedTarget === target) {
+                        currentLockedTarget = null;
+                        item.classList.remove('selected');
+                        previewPanel.classList.remove('lock-active');
+                        // Return to hover state parameters dynamically
+                        previewPanel.classList.add('blur-active');
+                        return;
+                    }
+
+                    // Remove selected state from all items
+                    directoryItems.forEach(i => i.classList.remove('selected'));
+
+                    // Formally lock down item viewing parameters
+                    currentLockedTarget = target;
+                    item.classList.add('selected');
+                    
+                    activatePane(target);
+                    previewPanel.classList.remove('blur-active');
+                    previewPanel.classList.add('lock-active');
+                });
+            });
+        });
+    </script>
+</body>
+</html>
